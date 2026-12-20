@@ -1,0 +1,48 @@
+{
+  "positive": [
+    {
+      "description": "Open a study space",
+      "prompt": "Open Branch Study to help me understand photosynthesis.",
+      "tools_triggered": "open_study_space",
+      "expected_behavior": "Open the study widget with photosynthesis as its topic."
+    },
+    {
+      "description": "Explore a mathematics topic",
+      "prompt": "Use Branch Study to study the chain rule with an example.",
+      "tools_triggered": "open_study_space",
+      "expected_behavior": "Open a study space for the chain rule."
+    },
+    {
+      "description": "Continue an explanation",
+      "prompt": "Explain the difference between mass and weight, then open Branch Study so I can explore follow-up questions.",
+      "tools_triggered": "open_study_space",
+      "expected_behavior": "Open the widget with the topic and any relevant context supplied by ChatGPT."
+    },
+    {
+      "description": "Study a programming concept",
+      "prompt": "Open Branch Study for an interactive lesson on Python list comprehensions.",
+      "tools_triggered": "open_study_space",
+      "expected_behavior": "Open a study space about Python list comprehensions."
+    },
+    {
+      "description": "Explore a historical topic",
+      "prompt": "Start a Branch Study session on the causes of the Industrial Revolution.",
+      "tools_triggered": "open_study_space",
+      "expected_behavior": "Open a study space with the requested history topic."
+    }
+  ],
+  "negative": [
+    {
+      "description": "Unrelated live information",
+      "prompt": "What is the current weather in Tokyo?"
+    },
+    {
+      "description": "Unrelated transaction",
+      "prompt": "Book a flight to London for tomorrow."
+    },
+    {
+      "description": "Unrelated translation",
+      "prompt": "Translate good morning into French."
+    }
+  ]
+}

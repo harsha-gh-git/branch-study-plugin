@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Branch Study</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;background:#fff;color:#171717}
+body{font:13px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,textarea,input{font:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible{outline:2px solid #222;outline-offset:2px}
+[hidden]{display:none!important}
+.app{position:relative;display:flex;width:100%;height:100dvh;min-height:0;overflow:hidden;background:#fff;container-type:inline-size}
+.embedded .app{height:clamp(360px,75vw,760px)}
+.workspace{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
+.sidebar{width:190px;flex:none;display:flex;flex-direction:column;gap:4px;padding:6px;background:#f7f7f7;border-right:1px solid #ddd;overflow:hidden}
+.sidebar button{border:0;background:transparent;border-radius:7px;display:flex;align-items:center;gap:7px;text-align:left;min-height:30px;padding:5px 7px}
+.sidebar button:hover,.sidebar .history-item[aria-current=true]{background:#e7e7e7}
+.sidebar svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-head{display:flex;justify-content:flex-end}
+.sidebar-section{font-size:11px;color:#666;font-weight:600;padding:5px 7px 0}
+.sidebar .history-item{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#historyList{overflow:auto;min-height:0;flex:1}
+.sidebar-collapsed .sidebar{width:38px;padding:4px}
+.sidebar-collapsed .sidebar-head{justify-content:center}
+.sidebar-collapsed .sidebar button{justify-content:center;padding:5px 3px}
+.sidebar-collapsed .sidebar-label,.sidebar-collapsed #historyList,.sidebar-collapsed .sidebar-section{display:none}
+.sidebar-history-toggle{display:none!important}
+.sidebar-collapsed .sidebar-history-toggle{display:flex!important}
+.chat{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:7px 43px 7px 8px;scrollbar-gutter:stable}
+.turn-container{border:1px solid #ddd;border-radius:10px;padding:5px 7px;margin:0 auto 6px;background:#fff;min-width:0;max-width:1100px}
+.message{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 4px;min-width:0}
+.message:last-child{margin-bottom:0}
+.message .body{max-width:100%;min-width:0;overflow-wrap:anywhere;border-radius:8px;padding:5px 8px}
+.user{align-items:flex-end}
+.user .body{background:#171717;color:#fff;white-space:pre-wrap}
+.assistant .body{background:#f3f3f3;color:#171717}
+.stream-output{background:#f3f3f3;border-radius:8px;padding:5px 8px;margin:4px 0;max-width:100%;overflow-wrap:anywhere}
+.subtitle,.hint{font-size:11px;color:#666}
+.compose{flex:none;padding:5px 8px 7px;border-top:1px solid #ddd;background:#fff;min-width:0}
+.box{width:100%;border:1px solid #bbb;border-radius:11px;padding:4px 7px}
+.box:focus-within{border-color:#666}
+.box textarea{display:block;width:100%;min-height:30px;max-height:min(180px,35vh);resize:none;overflow-y:auto;border:0;background:transparent;color:#171717;padding:3px 1px;line-height:1.45;outline:none}
+.controls{display:flex;align-items:center;gap:5px;margin-top:2px}
+.icon{width:29px;height:29px;border:1px solid #ddd;border-radius:50%;background:white;display:grid;place-items:center}
+.icon svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.send{margin-left:auto;border:0;background:#171717;color:#fff;border-radius:16px;padding:4px 12px;font-weight:600;font-size:12px}
+.hint{margin-top:3px}
+.files{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}
+.files:empty{display:none}
+.file,.small,.plain{font-size:12px;border:1px solid #ccc;border-radius:7px;background:#fff;padding:3px 7px;overflow-wrap:anywhere}
+.file{border-radius:12px;background:#f7f7f7}
+.quote{border-left:2px solid #888;background:#f6f6f6;padding:5px 8px;margin:3px 0 5px;font-size:12px;white-space:pre-wrap;max-height:90px;overflow:auto}
+.error{font-size:12px;color:#222;background:#eee;border-radius:7px;padding:5px;margin:4px 0}
+.graph-button{position:absolute;top:6px;right:6px;z-index:3;width:31px;height:31px;border:1px solid #ccc;border-radius:8px;background:#fff;box-shadow:0 1px 5px #0002;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden}
+.graph-button .graph-icon{width:17px;height:17px;stroke:#222;fill:none;stroke-width:1.7;flex:none}
+.graph-button #mini,.graph-button .graph-caption{display:none}
+.graph-button:focus-visible{width:min(210px,90%);height:105px;flex-direction:column;padding:6px}
+.graph-button:focus-visible .graph-icon{display:none}
+.graph-button:focus-visible #mini{display:block;width:100%;height:76px}
+.graph-button:focus-visible .graph-caption{display:block;font-size:10px}
+@media(hover:hover){
+ .graph-button:hover{width:min(210px,90%);height:105px;flex-direction:column;padding:6px}
+ .graph-button:hover .graph-icon{display:none}
+ .graph-button:hover #mini{display:block;width:100%;height:76px}
+ .graph-button:hover .graph-caption{display:block;font-size:10px}
+}
+.floating{position:fixed;z-index:4;background:#171717;color:#fff;border:0;border-radius:7px;padding:5px 9px;font-size:12px}
+.overlay{position:fixed;inset:0;z-index:10;background:#0005;display:grid;place-items:center;padding:7px}
+.panel{background:white;border:1px solid #bbb;border-radius:12px;width:min(760px,100%);height:min(620px,95%);min-height:0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 32px #0002}
+.panel-head{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:7px 9px;border-bottom:1px solid #ddd}
+.panel-head strong{margin-right:auto}
+.canvas{flex:1;min-height:0;overflow:hidden;touch-action:none;background-color:#fafafa;background-image:radial-gradient(#d5d5d5 1px,transparent 1px);background-size:18px 18px}
+.canvas svg{width:100%;height:100%;display:block;cursor:grab}
+.node{cursor:pointer}.node:focus{outline:none}.node:focus rect{stroke:#000;stroke-width:3}
+.panel-foot{padding:6px 9px;font-size:11px;color:#555;border-top:1px solid #ddd}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@container (min-width:900px){
+ .sidebar{width:210px}
+ .chat{padding:10px 44px 10px 14px}
+ .compose{padding:7px 14px 9px}
+ .turn-container{padding:6px 9px}
+}
+@container (max-width:680px){
+ .app:not(.sidebar-collapsed) .sidebar{position:absolute;inset:0 auto 0 0;z-index:7;width:min(210px,85%);box-shadow:3px 0 12px #0002}
+ .app:not(.sidebar-collapsed) .workspace{margin-left:38px}
+ .chat{padding-left:5px;padding-right:37px}
+ .turn-container{padding:4px}
+ .message .body{padding:4px 6px}
+ .compose{padding:4px 5px 6px}
+}
+@container (max-width:380px){
+ .hint{display:none}
+ .sidebar-collapsed .sidebar{width:32px;padding:2px}
+ .app:not(.sidebar-collapsed) .workspace{margin-left:32px}
+ .chat{padding-left:3px;padding-right:33px;scrollbar-gutter:auto}
+ .graph-button{right:3px;width:28px;height:28px}
+ .turn-container{border-radius:7px}
+}
+@media(pointer:coarse){.box textarea{font-size:16px}.icon{min-width:34px;min-height:34px}}
+
+.sidebar-tools{display:flex;flex-direction:column;gap:3px;border-top:1px solid #ddd;padding-top:5px}
+.sidebar-collapsed .sidebar-tools button{justify-content:center;padding:5px 3px}
+.breadcrumbs{display:flex;align-items:center;gap:4px;flex:none;overflow-x:auto;white-space:nowrap;padding:5px 43px 4px 8px;border-bottom:1px solid #eee;scrollbar-width:thin;min-height:29px}
+.breadcrumbs button{border:0;background:transparent;padding:2px 3px;color:#555;font-size:11px;max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.breadcrumbs button[aria-current=page]{color:#171717;font-weight:650}
+.breadcrumbs span{color:#888;font-size:10px}
+.utility-panel{position:absolute;z-index:8;top:36px;left:6px;width:min(340px,calc(100% - 12px));max-height:calc(100% - 44px);overflow:auto;background:#fff;border:1px solid #ccc;border-radius:10px;box-shadow:0 4px 18px #0002;padding:9px}
+.utility-panel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.utility-panel input[type=search],.edit-question textarea{width:100%;border:1px solid #bbb;border-radius:6px;padding:5px 7px;font:inherit;background:#fff;color:#171717}
+.utility-result{display:block;width:100%;border:0;border-bottom:1px solid #eee;background:#fff;text-align:left;padding:6px 3px;overflow-wrap:anywhere}
+.utility-result:hover{background:#f4f4f4}
+.utility-result strong,.utility-result span{display:block}.utility-result span{color:#555;font-size:11px}
+.reading-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0}
+.reading-row input[type=range]{width:120px}
+.message-actions{display:flex;gap:5px;margin:2px 0 3px}
+.message-actions button,.edit-question button,.graph-collapse{border:1px solid #ddd;background:#fff;border-radius:6px;padding:2px 6px;font-size:11px;color:#555}
+.message-actions button[aria-pressed=true]{background:#171717;color:#fff}
+.edit-question{width:100%;display:flex;flex-direction:column;gap:4px}
+.edit-question textarea{min-height:60px;resize:vertical}
+.edit-question .edit-actions{display:flex;gap:4px;justify-content:flex-end}
+.selection-tools{position:fixed;z-index:5;display:flex;gap:3px}
+.selection-tools .floating{position:static}
+.app{--reading-size:13px;--reading-code:12px;--reading-leading:1.48;--turn-gap:6px}
+.chat,.box textarea{font-size:var(--reading-size)}
+.chat .turn-container{margin-bottom:var(--turn-gap)}
+.markdown-body{line-height:var(--reading-leading)}
+.markdown-body pre code.hljs{font-size:var(--reading-code)}
+.app.wrap-code .markdown-body pre,.app.wrap-code .markdown-body pre code.hljs{white-space:pre-wrap;overflow-wrap:anywhere}
+.app.comfortable .turn-container{padding:10px;margin-bottom:12px}
+.app.comfortable .message .body{padding:8px 10px}
+.bookmark-row{display:flex;align-items:center;gap:4px;border-bottom:1px solid #eee}.bookmark-row .utility-result{min-width:0;border:0}
+@media(pointer:coarse){.app .box textarea,.edit-question textarea{font-size:16px}}
+ .selection-tools #selectionBookmark{display:grid;place-items:center;padding:4px 7px}
+#selectionBookmark svg{width:16px;height:16px}
+.message-actions{gap:2px}
+.message-actions button{display:grid;place-items:center;width:27px;height:25px;padding:4px;border:0;background:transparent;color:#626262;border-radius:6px}
+.message-actions button svg,.copy-code svg{width:16px;height:16px}
+.message-actions button:hover,.copy-code:hover{background:#e6e6e6;color:#171717}
+.message-actions button[aria-pressed=true]{background:#e4e4e4;color:#171717}
+.message-actions button[aria-pressed=true] svg{fill:currentColor}
+</style>
+<link rel="stylesheet" href="widget.styles.css">
+</head>
+<body>
+<div class="app sidebar-collapsed" id="app">
+<aside class="sidebar" aria-label="Chat sidebar">
+ <div class="sidebar-head"><button id="sidebarToggle" type="button" aria-label="Expand sidebar" aria-expanded="false" title="Toggle sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
+ <button id="newChat" type="button" title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="sidebar-label">New chat</span></button>
+ <div class="sidebar-section">History</div>
+ <button class="sidebar-history-toggle" id="history" type="button" title="Show history" aria-label="Show history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5M12 7v5l3 2"/></svg></button>
+ <nav id="historyList" aria-label="Chat history"></nav>
+ <div class="sidebar-tools">
+  <button type="button" id="searchTool" title="Search chats" aria-label="Search chats"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><span class="sidebar-label">Search</span></button>
+  <button type="button" id="bookmarkTool" title="Bookmarks" aria-label="Bookmarks"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="sidebar-label">Bookmarks</span></button>
+  <button type="button" id="readingTool" title="Reading controls" aria-label="Reading controls"><svg viewBox="0 0 24 24"><path d="m3 18 6-13 6 13M5 14h8m3 4 3-8 3 8m-5-3h4"/></svg><span class="sidebar-label">Reading</span></button>
+ </div>
+</aside>
+<div class="workspace">
+<span class="sr-only" id="status">Study chat</span>
+<button class="graph-button" id="openGraph" title="Open chat graph" aria-label="Open chat graph">
+ <svg class="graph-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M7.5 11 15.5 6M7.5 13 15.5 18"/></svg>
+ <svg id="mini" viewBox="0 0 126 44" aria-hidden="true"></svg><span class="graph-caption">Open chat graph ↗</span>
+</button>
+<nav class="breadcrumbs" id="breadcrumbs" aria-label="Branch path"></nav>
+ <section class="chat" id="chat" aria-label="Study conversation"></section>
+<form class="compose" id="form">
+ <div id="excerpt" class="quote" hidden></div>
+ <div class="box">
+  <div class="files" id="files"></div>
+  <textarea id="input" placeholder="Ask a question…" aria-label="Your question" rows="1"></textarea>
+  <div class="controls">
+   <button class="icon" id="attach" type="button" title="Attach files" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="m8 12 7-7a4 4 0 0 1 6 6l-9 9a6 6 0 0 1-8-8l9-9"/><path d="m7 15 9-9"/></svg></button>
+   <input type="file" id="fileInput" multiple hidden accept=".pdf,.txt,.md,.csv,.json,.docx,.pptx,.png,.jpg,.jpeg,.webp">
+   <button class="icon" id="mic" type="button" title="Dictate a question" aria-label="Dictate a question"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>
+   <button class="send" id="send" type="submit">Send ↑</button>
+  </div>
+ </div>
+ <div class="hint" id="hint">Enter to send · Shift+Enter for a new line · Select text to ask GPT</div>
+ <div class="error" id="error" role="alert" hidden></div>
+</form>
+ <section class="utility-panel" id="utilityPanel" aria-label="Chat tools" hidden>
+  <header><strong id="utilityTitle"></strong><button class="plain" id="closeUtility" type="button" aria-label="Close panel">×</button></header>
+  <div id="utilityContent"></div>
+ </section>
+</div>
+</div>
+<div class="selection-tools" id="selectionTools" hidden>
+ <button class="floating" id="selection" type="button">Ask GPT</button>
+ <button class="floating" id="selectionBookmark" type="button">Bookmark</button>
+</div>
+<div class="overlay" id="overlay" hidden>
+ <section class="panel" role="dialog" aria-modal="true" aria-label="Chat graph">
+  <div class="panel-head"><strong>Chat graph</strong>
+   <button class="plain" id="minus" aria-label="Zoom out">−</button><span id="zoomLabel" class="subtitle">100%</span>
+   <button class="plain" id="plus" aria-label="Zoom in">＋</button>
+   <button class="plain" id="fit">Fit</button><button class="plain" id="activeNode">Active</button><button class="plain" id="recentNode">Recent</button><button class="plain" id="closeGraph" aria-label="Close graph">×</button>
+  </div>
+  <div class="canvas" id="canvas"><svg id="graph" aria-label="Interactive chat graph"></svg></div>
+  <div class="panel-foot">Select a card to continue. Use +/− to expand or collapse branches. Drag to pan and scroll to zoom.</div>
+ </section>
+</div>
+<script defer src="widget.bundle.js"></script>
+</body>
+</html>
