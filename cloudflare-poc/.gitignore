@@ -1,0 +1,4 @@
+node_modules/
+.wrangler/
+.build-check/
+src/widget.generated.mjs

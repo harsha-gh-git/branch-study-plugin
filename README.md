@@ -1,3 +1,5 @@
+> **Cloudflare proof of concept:** For the subscription-based ChatGPT workflow, start with [cloudflare-poc/README.md](cloudflare-poc/README.md). The Python and API instructions below describe the legacy application.
+
 # branch-study-plugin
 A opensource ChatGPT plugin for studying and researching.Learning purposes
 

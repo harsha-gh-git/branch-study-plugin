@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Branch Study</title><!-- STYLES --></head>
+<body>
+<main>
+  <header><strong>Branch Study</strong><button id="graph" title="Open branch graph" aria-label="Open branch graph">⑂</button></header>
+  <nav id="path" aria-label="Branch path"></nav>
+  <section id="messages" aria-label="Selected branch"></section>
+  <form id="compose">
+    <label for="question">Question for ChatGPT</label>
+    <textarea id="question" rows="2" maxlength="12000" placeholder="Ask a follow-up…"></textarea>
+    <div id="excerpt" hidden></div>
+    <label class="option"><input id="auto" type="checkbox" checked> Request an experimental saved graph</label>
+    <div class="actions"><button id="newRoot" type="button">New root</button><button id="send" type="submit" disabled>Send to ChatGPT</button></div>
+  </form>
+  <section id="manual" hidden>
+    <label for="answer">Paste ChatGPT’s answer here to save it in this graph.</label>
+    <textarea id="answer" rows="4" maxlength="30000"></textarea>
+    <div class="actions"><button id="discard" type="button">Discard pending question</button><button id="retry" type="button">Send again</button><button id="save" type="button">Save answer</button></div>
+  </section>
+  <p id="status" role="status" aria-live="polite">Connecting to ChatGPT…</p>
+  <p class="note">The selected branch is sent to ChatGPT. Experimental saving also shares the graph snapshot. Answers appear in the host chat.</p>
+</main>
+<div id="overlay" hidden>
+ <section role="dialog" aria-modal="true" aria-label="Branch graph">
+  <header><strong>Branch graph</strong><div class="actions"><button id="minus">−</button><button id="plus">+</button><button id="fit">Fit</button><button id="close" aria-label="Close graph">×</button></div></header>
+  <div id="canvas"></div>
+ </section>
+</div>
+<!-- SCRIPT -->
+</body></html>

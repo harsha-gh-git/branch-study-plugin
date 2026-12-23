@@ -1,3 +1,5 @@
+> **Legacy guide:** This guide covers the Python/API application. For the Cloudflare MCP proof of concept, follow [cloudflare-poc/README.md](cloudflare-poc/README.md) and verify it in ChatGPT before preparing a submission.
+
 # Branch Study public plugin submission
 
 Prepared against the OpenAI documentation on 19 December 2026. Review the linked pages before submitting because requirements can change. The package builder produces a draft for upload after you supply your actual details. OpenAI review and publication remain separate steps.

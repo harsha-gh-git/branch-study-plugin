@@ -1,0 +1,18 @@
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#171717;font:13px/1.5 system-ui,sans-serif}
+main{padding:9px;max-width:960px;margin:auto}header,.actions{display:flex;align-items:center;gap:5px}header{justify-content:space-between}
+button,textarea{font:inherit}button{cursor:pointer;border:1px solid #ccc;background:#fff;color:#222;border-radius:7px;padding:4px 8px}
+button:hover{background:#eee}button:disabled{opacity:.5;cursor:default}button:focus-visible,textarea:focus-visible{outline:2px solid #444}
+#graph{font-size:20px;padding:1px 9px}#path{display:flex;gap:4px;overflow:auto;margin:5px 0}#path button{white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#messages{min-height:80px;max-height:55vh;overflow:auto}.turn{border:1px solid #ddd;border-radius:9px;padding:7px;margin:5px 0}
+.question{font-weight:600;background:#eee;border-radius:6px;padding:5px 7px}.answer{overflow-wrap:anywhere}
+.answer pre{overflow:auto;background:#f3f3f3;padding:7px;border-radius:6px}.answer code{font-family:ui-monospace,monospace}
+.answer table{border-collapse:collapse}.answer th,.answer td{border:1px solid #ccc;padding:3px 6px}.answer img{max-width:100%}
+blockquote,#excerpt{border-left:2px solid #888;padding:3px 7px;color:#555;margin:4px 0}
+.turn .actions{justify-content:flex-end}.turn button{font-size:11px}
+form,#manual{margin-top:7px;border-top:1px solid #ddd;padding-top:7px}textarea{display:block;width:100%;resize:vertical;border:1px solid #bbb;border-radius:7px;padding:6px;margin:3px 0}
+.option,.note,#status{font-size:11px;color:#555}.option{display:flex;align-items:center;gap:4px}.actions{flex-wrap:wrap}#compose .actions,#manual .actions{justify-content:flex-end}
+#send,#save{background:#171717;color:#fff;border-color:#171717}.note,#status{margin:5px 0}
+#overlay{position:fixed;inset:0;background:#0005;display:grid;place-items:center;padding:8px}
+#overlay section{background:white;border:1px solid #bbb;border-radius:10px;width:min(900px,100%);height:min(600px,95vh);display:flex;flex-direction:column;padding:7px}
+#canvas{flex:1;overflow:auto;background:#fafafa;margin-top:6px}#canvas svg{display:block}#canvas g[role=button]{cursor:pointer}
+[hidden]{display:none!important}
